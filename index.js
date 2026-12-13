@@ -9,8 +9,8 @@ const UUID_BYTES = Buffer.from(UUID.replace(/-/g, ''), 'hex');
 function buildSub(req) {
   const host = req.headers.host || 'localhost';
   const domains = [
-    { domain: process.env.DOMAIN_US || host, name: '美国加利福尼亚机房' },
-    { domain: process.env.DOMAIN_SG || host, name: '新加坡机房' },
+    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一' },
+    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二' },
   ];
   const links = domains.map(({ domain, name }) =>
     `vless://${UUID}@${domain}:443?encryption=none&security=tls&type=ws&host=${domain}&path=%2Fws#${encodeURIComponent(name)}`
