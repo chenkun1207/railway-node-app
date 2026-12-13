@@ -9,11 +9,12 @@ const UUID_BYTES = Buffer.from(UUID.replace(/-/g, ''), 'hex');
 function buildSub(req) {
   const host = req.headers.host || 'localhost';
   const domains = [
-    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一' },
-    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二' },
+    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一', uuid: UUID },
+    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二', uuid: UUID },
+    { domain: 'xray-rvmowtdw-workspace-t700we.cloady.io', name: '美国西部机房', uuid: '3f372b13-22ec-41fe-bd6e-28eaab5bedba' },
   ];
-  const links = domains.map(({ domain, name }) =>
-    `vless://${UUID}@${domain}:443?encryption=none&security=tls&type=ws&host=${domain}&path=%2Fws#${encodeURIComponent(name)}`
+  const links = domains.map(({ domain, name, uuid }) =>
+    `vless://${uuid}@${domain}:443?encryption=none&security=tls&type=ws&host=${domain}&path=%2Fws#${encodeURIComponent(name)}`
   );
   return Buffer.from(links.join('\n')).toString('base64');
 }
@@ -21,14 +22,15 @@ function buildSub(req) {
 function buildClash(req) {
   const host = req.headers.host || 'localhost';
   const domains = [
-    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一' },
-    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二' },
+    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一', uuid: UUID },
+    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二', uuid: UUID },
+    { domain: 'xray-rvmowtdw-workspace-t700we.cloady.io', name: '美国西部机房', uuid: '3f372b13-22ec-41fe-bd6e-28eaab5bedba' },
   ];
-  const proxies = domains.map(({ domain, name }) => `  - name: ${name}
+  const proxies = domains.map(({ domain, name, uuid }) => `  - name: ${name}
     type: vless
     server: ${domain}
     port: 443
-    uuid: ${UUID}
+    uuid: ${uuid}
     network: ws
     tls: true
     servername: ${domain}
