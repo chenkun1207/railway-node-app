@@ -18,6 +18,42 @@ function buildSub(req) {
   return Buffer.from(links.join('\n')).toString('base64');
 }
 
+function buildClash(req) {
+  const host = req.headers.host || 'localhost';
+  const domains = [
+    { domain: process.env.DOMAIN_US || host, name: '美国中部机房一' },
+    { domain: process.env.DOMAIN_SG || host, name: '美国中部机房二' },
+  ];
+  const proxies = domains.map(({ domain, name }) => `  - name: ${name}
+    type: vless
+    server: ${domain}
+    port: 443
+    uuid: ${UUID}
+    network: ws
+    tls: true
+    servername: ${domain}
+    ws-opts:
+      path: /ws
+      headers:
+        Host: ${domain}`).join('\n');
+  const names = domains.map(({ name }) => `      - ${name}`).join('\n');
+  return `mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+proxies:
+${proxies}
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+${names}
+      - DIRECT
+rules:
+  - MATCH,节点选择
+`;
+}
+
 const server = http.createServer((req, res) => {
   if (req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
@@ -25,6 +61,9 @@ const server = http.createServer((req, res) => {
   } else if (req.url === '/sub') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(buildSub(req));
+  } else if (req.url === '/clash') {
+    res.writeHead(200, { 'Content-Type': 'text/yaml; charset=utf-8' });
+    res.end(buildClash(req));
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('not found');
