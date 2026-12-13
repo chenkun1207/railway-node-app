@@ -43,6 +43,8 @@ function buildClash(req) {
 allow-lan: false
 mode: rule
 log-level: info
+geodata-mode: true
+geo-auto-update: true
 proxies:
 ${proxies}
 proxy-groups:
@@ -52,6 +54,10 @@ proxy-groups:
 ${names}
       - DIRECT
 rules:
+  - GEOSITE,private,DIRECT
+  - GEOSITE,cn,DIRECT
+  - GEOIP,private,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT
   - MATCH,节点选择
 `;
 }
